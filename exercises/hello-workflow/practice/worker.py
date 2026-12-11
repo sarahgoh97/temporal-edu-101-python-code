@@ -1,3 +1,4 @@
+import concurrent.futures
 import asyncio
 
 import aiohttp
@@ -13,15 +14,16 @@ async def main():
     # Run the worker
     async with aiohttp.ClientSession() as session:
         activities = TranslateActivities(session)
-        worker = Worker(
-            # TODO: modify the statement below to specify the task queue name
-            client,
-            task_queue="greeting-tasks",
-            workflows=[GreetSomeone],
-            activities=[activities.greet_in_spanish],
-        )
-        print("Starting worker...")
-        await worker.run()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=100) as activity_executor:
+            worker = Worker(
+                client,
+                task_queue="greeting-tasks",
+                workflows=[GreetSomeone],
+                activities=[activities.greet_in_spanish, activities.thank_you_in_spanish],
+                activity_executor=activity_executor,
+            )
+            print("Starting worker...")
+            await worker.run()
 
 
 if __name__ == "__main__":
