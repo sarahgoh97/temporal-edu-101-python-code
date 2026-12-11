@@ -18,6 +18,11 @@ class TranslateActivities:
     async def greet_in_spanish(self, name: str) -> str:
         greeting = await self.call_service_async("get-spanish-greeting", name)
         return greeting
+
+    @activity.defn
+    async def farewell_in_spanish(self, name: str) -> str:
+        greeting = await self.call_service_async("get-spanish-farewell", name)
+        return greeting
     
     @activity.defn
     def thank_you_in_spanish(self, name: str) -> str:
